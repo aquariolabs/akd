@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+* Updated curve25519-dalek to 5 and ed25519-dalek to 3 (and with them sha2 0.11 and digest 0.11).
+  VRF outputs and proofs are unchanged; the test vectors still match
+* Replaced the protobuf crate with prost. The messages of `types.proto` are now written out
+  for prost, so no code generation runs at build time. The wire format is unchanged
+  (the test vectors still match byte for byte), and the `protobuf` feature keeps its name
+
 ## 0.13.0 (August 12, 2026)
 * Fixed an append-only bypass where batch node insertion in auditor mode could silently drop a
   committed value

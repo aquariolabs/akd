@@ -25,7 +25,7 @@ use akd_core::configuration::Configuration;
 use akd_core::proto::specs::types::LookupProof;
 use akd_core::verify::VerificationError;
 use core::convert::TryInto;
-use protobuf::Message;
+use prost::Message;
 use wasm_bindgen::prelude::*;
 
 /// The result of a lookup proof validation. The value is hexadecimal encoded
@@ -101,7 +101,7 @@ fn fallible_lookup_verify<TC: Configuration>(
     let root_hash =
         akd_core::hash::try_parse_digest(root_hash_ref).map_err(VerificationError::LookupProof)?;
 
-    let proto_proof = LookupProof::parse_from_bytes(lookup_proof)?;
+    let proto_proof = LookupProof::decode(lookup_proof)?;
     akd_core::verify::lookup_verify::<TC>(
         vrf_public_key,
         root_hash,
@@ -190,7 +190,7 @@ pub mod tests {
     use akd::storage::memory::AsyncInMemoryDatabase;
     use akd::storage::StorageManager;
     use akd::{AkdLabel, AkdValue, Directory};
-    use protobuf::Message;
+    use prost::Message;
 
     use super::*;
     use akd_core::ecvrf::HardCodedAkdVRF;
@@ -241,9 +241,8 @@ pub mod tests {
             .await
             .expect("Failed to get VRF public key");
 
-        let encoded_proof_bytes = akd::proto::specs::types::LookupProof::from(&lookup_proof)
-            .write_to_bytes()
-            .expect("Failed to encode lookup proof");
+        let encoded_proof_bytes =
+            akd::proto::specs::types::LookupProof::from(&lookup_proof).encode_to_vec();
 
         // Verify the lookup proof
         let result = lookup_verify::<TC>(

@@ -26,7 +26,7 @@ default = [
 bench = ["experimental", "public_tests", "tokio/rt-multi-thread"]
 # Greedy loading of lookup proof nodes
 greedy_lookup_preload = []
-public_auditing = ["dep:protobuf", "akd_core/protobuf"]
+public_auditing = ["dep:prost", "akd_core/protobuf"]
 # Parallelize VRF calculations during publish
 parallel_vrf = ["akd_core/parallel_vrf"]
 # Enable pre-loading of the nodes when generating history proofs
@@ -67,7 +67,7 @@ tokio = { version = "1", features = ["sync", "time", "rt"] }
 colored = { version = "2", optional = true }
 once_cell = { version = "1", optional = true }
 paste = { version = "1", optional = true }
-protobuf = { version = "3", optional = true }
+prost = { version = "0.14", optional = true, default-features = false, features = ["std"] }
 rand = { version = "0.9.3", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 tracing = { version = "0.1.40", optional = true }

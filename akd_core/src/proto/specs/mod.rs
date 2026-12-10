@@ -5,6 +5,6 @@
 // License, Version 2.0 found in the LICENSE-APACHE file in the root directory
 // of this source tree. You may select, at your option, one of the above-listed licenses.
 
-//! @generated code
+//! The protobuf types, as specified in `types.proto`
 
-include!(concat!(env!("OUT_DIR"), "/protos/mod.rs"));
+pub mod types;

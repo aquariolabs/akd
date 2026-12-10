@@ -22,7 +22,7 @@ use akd::{
 };
 use anyhow::Result;
 use clap::Parser;
-use protobuf::Message;
+use prost::Message;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
 use std::io::Write;
@@ -260,15 +260,15 @@ async fn generate_impl<TC: NamedConfiguration>() -> Result<TestVectorBytes> {
                     label: hex::encode(&label.clone().0),
                     lookup_proof: hex::encode(
                         akd_core::proto::specs::types::LookupProof::from(&lookup_proof)
-                            .write_to_bytes()?,
+                            .encode_to_vec(),
                     ),
                     history_proof_recent: hex::encode(
                         akd_core::proto::specs::types::HistoryProof::from(&history_proof_partial)
-                            .write_to_bytes()?,
+                            .encode_to_vec(),
                     ),
                     history_proof_complete: hex::encode(
                         akd_core::proto::specs::types::HistoryProof::from(&history_proof_complete)
-                            .write_to_bytes()?,
+                            .encode_to_vec(),
                     ),
                     history_proof_complete_len: history_results_complete.len(),
                 });

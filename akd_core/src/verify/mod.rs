@@ -70,8 +70,8 @@ impl From<crate::proto::ConversionError> for VerificationError {
 }
 
 #[cfg(feature = "protobuf")]
-impl From<protobuf::Error> for VerificationError {
-    fn from(input: protobuf::Error) -> Self {
+impl From<prost::DecodeError> for VerificationError {
+    fn from(input: prost::DecodeError) -> Self {
         let conv: crate::proto::ConversionError = input.into();
         conv.into()
     }

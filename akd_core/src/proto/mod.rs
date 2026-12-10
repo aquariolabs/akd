@@ -18,7 +18,6 @@ mod tests;
 use crate::{hash::Digest, AzksValue, Bit};
 
 use core::convert::{TryFrom, TryInto};
-use protobuf::MessageField;
 
 const DIRECTION_BLINDING_FACTOR: u32 = 0x000Fu32;
 
@@ -31,8 +30,8 @@ pub enum ConversionError {
     Protobuf(String),
 }
 
-impl From<protobuf::Error> for ConversionError {
-    fn from(err: protobuf::Error) -> Self {
+impl From<prost::DecodeError> for ConversionError {
+    fn from(err: prost::DecodeError) -> Self {
         Self::Protobuf(format!(
             "An error occurred in protobuf serialization/deserialization {err}"
         ))
@@ -119,7 +118,6 @@ impl From<&crate::NodeLabel> for specs::types::NodeLabel {
         Self {
             label_len: Some(input.label_len),
             label_val: Some(encode_minimum_label(&input.label_val)),
-            ..Default::default()
         }
     }
 }
@@ -165,9 +163,8 @@ impl TryFrom<&specs::types::NodeLabel> for crate::NodeLabel {
 impl From<&crate::AzksElement> for specs::types::AzksElement {
     fn from(input: &crate::AzksElement) -> Self {
         Self {
-            label: MessageField::some((&input.label).into()),
+            label: Some((&input.label).into()),
             value: Some(input.value.0.to_vec()),
-            ..Default::default()
         }
     }
 }
@@ -197,10 +194,9 @@ impl TryFrom<&specs::types::AzksElement> for crate::AzksElement {
 impl From<&crate::SiblingProof> for specs::types::SiblingProof {
     fn from(input: &crate::SiblingProof) -> Self {
         Self {
-            label: MessageField::some((&input.label).into()),
+            label: Some((&input.label).into()),
             siblings: input.siblings.iter().map(|s| s.into()).collect(),
             direction: Some(input.direction as u32),
-            ..Default::default()
         }
     }
 }
@@ -248,14 +244,13 @@ impl TryFrom<&specs::types::SiblingProof> for crate::SiblingProof {
 impl From<&crate::MembershipProof> for specs::types::MembershipProof {
     fn from(input: &crate::MembershipProof) -> Self {
         Self {
-            label: MessageField::some((&input.label).into()),
+            label: Some((&input.label).into()),
             hash_val: Some(input.hash_val.0.to_vec()),
             sibling_proofs: input
                 .sibling_proofs
                 .iter()
                 .map(|proof| proof.into())
                 .collect::<Vec<_>>(),
-            ..Default::default()
         }
     }
 }
@@ -290,17 +285,14 @@ impl TryFrom<&specs::types::MembershipProof> for crate::MembershipProof {
 impl From<&crate::NonMembershipProof> for specs::types::NonMembershipProof {
     fn from(input: &crate::NonMembershipProof) -> Self {
         Self {
-            label: MessageField::some((&input.label).into()),
-            longest_prefix: MessageField::some((&input.longest_prefix).into()),
+            label: Some((&input.label).into()),
+            longest_prefix: Some((&input.longest_prefix).into()),
             longest_prefix_children: input
                 .longest_prefix_children
                 .iter()
                 .map(|child| child.into())
                 .collect::<Vec<_>>(),
-            longest_prefix_membership_proof: MessageField::some(
-                (&input.longest_prefix_membership_proof).into(),
-            ),
-            ..Default::default()
+            longest_prefix_membership_proof: Some((&input.longest_prefix_membership_proof).into()),
         }
     }
 }
@@ -350,13 +342,12 @@ impl From<&crate::LookupProof> for specs::types::LookupProof {
             value: Some(input.value.0.clone()),
             version: Some(input.version),
             existence_vrf_proof: Some(input.existence_vrf_proof.clone()),
-            existence_proof: MessageField::some((&input.existence_proof).into()),
+            existence_proof: Some((&input.existence_proof).into()),
             marker_vrf_proof: Some(input.marker_vrf_proof.clone()),
-            marker_proof: MessageField::some((&input.marker_proof).into()),
+            marker_proof: Some((&input.marker_proof).into()),
             freshness_vrf_proof: Some(input.freshness_vrf_proof.clone()),
-            freshness_proof: MessageField::some((&input.freshness_proof).into()),
+            freshness_proof: Some((&input.freshness_proof).into()),
             commitment_nonce: Some(input.commitment_nonce.clone()),
-            ..Default::default()
         }
     }
 }
@@ -402,13 +393,10 @@ impl From<&crate::UpdateProof> for specs::types::UpdateProof {
             value: Some(input.value.0.clone()),
             version: Some(input.version),
             existence_vrf_proof: Some(input.existence_vrf_proof.clone()),
-            existence_proof: MessageField::some((&input.existence_proof).into()),
+            existence_proof: Some((&input.existence_proof).into()),
             previous_version_vrf_proof: input.previous_version_vrf_proof.as_ref().cloned(),
-            previous_version_proof: MessageField::from_option(
-                input.previous_version_proof.as_ref().map(|p| p.into()),
-            ),
+            previous_version_proof: input.previous_version_proof.as_ref().map(|p| p.into()),
             commitment_nonce: Some(input.commitment_nonce.clone()),
-            ..Default::default()
         }
     }
 }
@@ -470,7 +458,6 @@ impl From<&crate::HistoryProof> for specs::types::HistoryProof {
                 .iter()
                 .map(|proof| proof.into())
                 .collect::<Vec<_>>(),
-            ..Default::default()
         }
     }
 }
@@ -528,7 +515,6 @@ impl From<&crate::SingleAppendOnlyProof> for specs::types::SingleAppendOnlyProof
                 .iter()
                 .map(|node| node.into())
                 .collect::<Vec<_>>(),
-            ..Default::default()
         }
     }
 }
@@ -559,7 +545,6 @@ impl From<&crate::AppendOnlyProof> for specs::types::AppendOnlyProof {
                 .map(|proof| proof.into())
                 .collect::<Vec<_>>(),
             epochs: input.epochs.clone(),
-            ..Default::default()
         }
     }
 }

@@ -13,7 +13,7 @@
 //! to the blob storage medium is left to the new application crate akd_local_auditor
 
 use crate::Digest;
-use protobuf::Message;
+use prost::Message;
 use std::convert::{TryFrom, TryInto};
 
 /// Local audit processing errors
@@ -33,8 +33,8 @@ impl From<akd_core::proto::ConversionError> for LocalAuditorError {
     }
 }
 
-impl From<protobuf::Error> for LocalAuditorError {
-    fn from(err: protobuf::Error) -> Self {
+impl From<prost::DecodeError> for LocalAuditorError {
+    fn from(err: prost::DecodeError) -> Self {
         Self::ConversionError(err.into())
     }
 }
@@ -142,7 +142,7 @@ impl AuditBlob {
 
         Ok(AuditBlob {
             name,
-            data: proto.write_to_bytes()?,
+            data: proto.encode_to_vec(),
         })
     }
 
@@ -151,7 +151,7 @@ impl AuditBlob {
         &self,
     ) -> Result<(u64, Digest, Digest, crate::SingleAppendOnlyProof), LocalAuditorError> {
         let proof =
-            akd_core::proto::specs::types::SingleAppendOnlyProof::parse_from_bytes(&self.data)?;
+            akd_core::proto::specs::types::SingleAppendOnlyProof::decode(self.data.as_slice())?;
         let local_proof: crate::SingleAppendOnlyProof = (&proof).try_into()?;
 
         Ok((

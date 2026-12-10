@@ -333,9 +333,10 @@ fn test_label_val_too_long() {
         0, 0, 1,
     ];
 
-    let mut proto_label = specs::types::NodeLabel::new();
-    proto_label.set_label_val(too_long_label.to_vec());
-    proto_label.set_label_len(256);
+    let proto_label = specs::types::NodeLabel {
+        label_val: Some(too_long_label.to_vec()),
+        label_len: Some(256),
+    };
 
     assert!(crate::NodeLabel::try_from(&proto_label).is_err());
 }
@@ -347,9 +348,28 @@ fn test_label_len_too_large() {
         0, 1,
     ];
 
-    let mut proto_label = specs::types::NodeLabel::new();
-    proto_label.set_label_val(full_label.to_vec());
-    proto_label.set_label_len(257);
+    let proto_label = specs::types::NodeLabel {
+        label_val: Some(full_label.to_vec()),
+        label_len: Some(257),
+    };
 
     assert!(crate::NodeLabel::try_from(&proto_label).is_err());
+}
+
+// proto2 keeps repeated scalars unpacked: one tag per epoch, as the spec's earlier
+// generated code wrote them.
+#[test]
+fn test_append_only_proof_epochs_unpacked() {
+    use prost::Message;
+
+    let proof = specs::types::AppendOnlyProof {
+        proofs: vec![],
+        epochs: vec![1, 2],
+    };
+    let bytes = proof.encode_to_vec();
+    assert_eq!(bytes, vec![0x10, 0x01, 0x10, 0x02]);
+    assert_eq!(
+        proof,
+        specs::types::AppendOnlyProof::decode(bytes.as_slice()).unwrap()
+    );
 }
