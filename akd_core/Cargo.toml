@@ -8,13 +8,6 @@ edition = "2021"
 keywords = ["key-transparency", "akd"]
 repository = "https://github.com/facebook/akd"
 readme = "../README.md"
-# Uncomment for automated building of the protobuf Rust sources. Necessary if the .proto specs change
-build = "src/build.rs"
-
-[build-dependencies]
-protobuf-codegen = "3"
-protobuf-parse = "3"
-
 [features]
 # Disable all STD for the crate
 nostd = []
@@ -29,7 +22,7 @@ parallel_vrf = ["tokio"]
 
 bench = ["parallel_vrf", "experimental", "vrf", "tokio/rt-multi-thread"]
 public_tests = ["dep:paste"]
-protobuf = ["dep:protobuf"]
+protobuf = ["dep:prost"]
 
 # Default features mix
 default = ["vrf", "experimental"]
@@ -37,8 +30,8 @@ default = ["vrf", "experimental"]
 [dependencies]
 ## Required dependencies ##
 async-trait = "0.1"
-curve25519-dalek = { version = "4", optional = true }
-ed25519-dalek = { version = "2", features = [
+curve25519-dalek = { version = "5", optional = true, features = ["digest"] }
+ed25519-dalek = { version = "3", features = [
     "digest",
     "legacy_compatibility",
 ], optional = true }
@@ -47,7 +40,7 @@ zeroize = "1"
 
 ## Optional dependencies ##
 blake3 = { version = "1", optional = true, default-features = false }
-protobuf = { version = "3", optional = true }
+prost = { version = "0.14", optional = true, default-features = false, features = ["derive", "std"] }
 rand = { version = "0.9.3", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_bytes = { version = "0.11", optional = true }
